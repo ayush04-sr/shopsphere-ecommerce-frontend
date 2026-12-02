@@ -1,0 +1,11 @@
+import { Link } from 'react-router-dom'
+import { Minus, Plus, Trash2, ArrowRight, ShoppingBag } from 'lucide-react'
+import { useShop } from '../context/ShopContext'
+
+const money = value => `₹${value.toLocaleString('en-IN')}`
+export default function Cart() {
+  const { cart, subtotal, updateQuantity, removeFromCart } = useShop()
+  if (!cart.length) return <section className="container empty-state page-section"><ShoppingBag size={36}/><h1>Your bag is taking a little break.</h1><p>Find something lovely to bring home.</p><Link className="button button-dark" to="/products">Explore the shop <ArrowRight size={17}/></Link></section>
+  const shipping = subtotal >= 1999 ? 0 : 99
+  return <section className="container page-section"><div className="page-title-row"><div><span className="eyebrow">YOUR SELECTION</span><h1>Shopping bag</h1></div><Link to="/products" className="text-link">Continue shopping <ArrowRight size={16}/></Link></div><div className="cart-layout"><div className="cart-items">{cart.map(item=><article className="cart-item" key={item.id}><img src={item.image} alt={item.name}/><div className="cart-item-info"><span className="product-category">{item.category}</span><h3>{item.name}</h3><strong>{money(item.price)}</strong><div className="quantity-control"><button onClick={()=>updateQuantity(item.id,item.quantity-1)} aria-label="Decrease quantity"><Minus size={14}/></button><span>{item.quantity}</span><button onClick={()=>updateQuantity(item.id,item.quantity+1)} aria-label="Increase quantity"><Plus size={14}/></button></div></div><button className="remove-button" onClick={()=>removeFromCart(item.id)} aria-label="Remove item"><Trash2 size={17}/></button></article>)}</div><aside className="order-summary"><h2>Order summary</h2><div><span>Subtotal</span><b>{money(subtotal)}</b></div><div><span>Shipping</span><b>{shipping===0?'Free':money(shipping)}</b></div><div className="summary-total"><span>Total</span><strong>{money(subtotal+shipping)}</strong></div><p className="muted tiny">Taxes included where applicable.</p><Link to="/checkout" className="button button-dark full-button">Continue to checkout <ArrowRight size={17}/></Link></aside></div></section>
+}
